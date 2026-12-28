@@ -492,28 +492,21 @@ def _cleave(
                 continue
 
             end_site = sites[end_idx]
-            peptide = sequence[start_site:end_site]
-            if len(peptide) < min_length or len(peptide) > max_length:
-                continue
+            candidates = [sequence[start_site:end_site]]
+            if clip_nterm_met and not start_idx:
+                if candidates[0].startswith("M"):
+                    candidates.append(candidates[0][1:])
 
-            peptides.add(peptide)
+            for peptide in candidates:
+                if min_length <= len(peptide) <= max_length:
+                    peptides.add(peptide)
 
-            if clip_nterm_met and not start_idx and peptide.startswith("M"):
-                if len(peptide[1:]) >= min_length:
-                    peptides.add(peptide[1:])
-
-            # Handle semi:
-            if semi:
-                for idx in range(1, len(peptide)):
-                    sub_pep_len = len(peptide) - idx
-                    if sub_pep_len < min_length:
-                        break
-
-                    if sub_pep_len > max_length:
-                        continue
-
-                    semi_pep = {peptide[idx:], peptide[:-idx]}
-                    peptides = peptides.union(semi_pep)
+                # Handle semi. The full peptide may be longer than max_length:
+                if semi:
+                    longest = min(len(peptide) - 1, max_length)
+                    for size in range(max(min_length, 1), longest + 1):
+                        peptides.add(peptide[:size])
+                        peptides.add(peptide[-size:])
 
     return peptides
 

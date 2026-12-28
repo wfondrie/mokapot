@@ -1,6 +1,9 @@
 # Changelog for mokapot
 
 ## [Unreleased]
+### Fixed
+- Semi-enzymatic digests now include peptides from enzymatic peptides longer than `max_length`, and no longer take quadratic time.
+- Peptides with a clipped N-terminal methionine are now checked against `max_length` after clipping, and are included in semi-enzymatic digests.
 
 ## [v0.10.1] - 2023-09-11
 ### Breaking changes
