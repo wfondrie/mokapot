@@ -238,6 +238,40 @@ def test_psup_digest(protein):
     assert digested == peps
 
 
+def test_semi_digest_long_peptide():
+    """Semi-enzymatic peptides can come from a peptide above max_length"""
+    prot = "AAAAAKBCDEFGHIJLMNOKPPPPPPK"
+    digested = digest(prot, min_length=6, max_length=8, semi=True)
+    assert digested == {
+        "AAAAAK",
+        "BCDEFG",
+        "BCDEFGH",
+        "BCDEFGHI",
+        "IJLMNOK",
+        "HIJLMNOK",
+        "JLMNOK",
+        "PPPPPPK",
+        "PPPPPP",
+        "PPPPPK",
+    }
+
+
+def test_clip_nterm_methionine_digest():
+    """The length limits apply to the clipped peptide, not to the original"""
+    kwargs = {"min_length": 6, "max_length": 8, "clip_nterm_methionine": True}
+    assert digest("MABCDEFGK", **kwargs) == {"ABCDEFGK"}
+
+    digested = digest("MABCDEFK", semi=True, **kwargs)
+    assert digested == {
+        "MABCDEFK",
+        "MABCDEF",
+        "MABCDE",
+        "ABCDEFK",
+        "ABCDEF",
+        "BCDEFK",
+    }
+
+
 def test_make_decoys(target_fasta, tmp_path):
     """test the make_decoys() function"""
     concat_file = str(tmp_path / "concat.fasta")
